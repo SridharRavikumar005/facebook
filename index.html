@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Facebook Login Example</title>
+</head>
+<body>
+
+<h2>Login with Facebook</h2>
+
+<!-- Facebook Login Button -->
+<div id="fb-login-btn">
+  <button onclick="fbLogin()">Login with Facebook</button>
+</div>
+
+<!-- Display user info after login -->
+<div id="user-info" style="display:none;">
+  <h3>User Info</h3>
+  <p><strong>Name:</strong> <span id="user-name"></span></p>
+  <p><strong>Email:</strong> <span id="user-email"></span></p>
+  <img id="user-pic" src="" alt="Profile Picture" />
+  <br />
+  <button onclick="fbLogout()">Logout</button>
+</div>
+
+<!-- Load the Facebook SDK -->
+<script>
+  window.fbAsyncInit = function() {
+    FB.init({
+      appId      : 'YOUR_APP_ID', // Replace with your Facebook app ID
+      cookie     : true,
+      xfbml      : true,
+      version    : 'v16.0' // Use the latest version or as needed
+    });
+
+    FB.getLoginStatus(function(response) {
+      statusChangeCallback(response);
+    });
+  };
+
+  // Load the SDK asynchronously
+  (function(d, s, id){
+     var js, fjs = d.getElementsByTagName(s)[0];
+     if (d.getElementById(id)) {return;}
+     js = d.createElement(s); js.id = id;
+     js.src = "https://connect.facebook.net/en_US/sdk.js";
+     fjs.parentNode.insertBefore(js, fjs);
+   }(document, 'script', 'facebook-jssdk'));
+
+  // Called with the results from FB.getLoginStatus()
+  function statusChangeCallback(response) {
+    if (response.status === 'connected') {
+      fetchUserInfo();
+    } else {
+      document.getElementById('fb-login-btn').style.display = 'block';
+      document.getElementById('user-info').style.display = 'none';
+    }
+  }
+
+  // Login function
+  function fbLogin() {
+    FB.login(function(response) {
+      if (response.authResponse) {
+        fetchUserInfo();
+      } else {
+        alert('User cancelled login or did not fully authorize.');
+      }
+    }, {scope: 'public_profile,email'});
+  }
+
+  // Fetch user info using Graph API
+  function fetchUserInfo() {
+    FB.api('/me', {fields: 'name,email,picture'}, function(response) {
+      document.getElementById('user-name').textContent = response.name;
+      document.getElementById('user-email').textContent = response.email || 'Email not available';
+      document.getElementById('user-pic').src = response.picture.data.url;
+      document.getElementById('fb-login-btn').style.display = 'none';
+      document.getElementById('user-info').style.display = 'block';
+    });
+  }
+
+  // Logout function
+  function fbLogout() {
+    FB.logout(function(response) {
+      document.getElementById('user-info').style.display = 'none';
+      document.getElementById('fb-login-btn').style.display = 'block';
+    });
+  }
+</script>
+
+</body>
+</html>
